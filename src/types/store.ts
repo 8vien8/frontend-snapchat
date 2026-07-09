@@ -1,4 +1,4 @@
-import type { User } from "@/types/user";
+import type { Friend, FriendRequest, User } from "@/types/user";
 import type { SignInPayload, SignUpPayload } from "@/services/auth.service";
 import type { Conversation, Message } from "@/types/chat";
 import type { Socket } from "socket.io-client";
@@ -39,6 +39,7 @@ export interface ChatState {
   activeConversationId: string | null;
   convoLoading: boolean;
   messagesLoading: boolean;
+  loading: boolean;
   reset: () => void;
 
   setActiveConversation: (conversationId: string | null) => void;
@@ -58,6 +59,12 @@ export interface ChatState {
   addMessage: (message: Message) => Promise<void>;
   updateConversation: (conversation: Conversation) => void;
   markAsSeen: () => Promise<void>;
+  addConvo: (convo: Conversation) => void;
+  createConversation: (
+    type: "direct" | "group",
+    name: string,
+    memberIds: string[],
+  ) => Promise<void>;
 }
 
 export interface SocketState {
@@ -65,4 +72,17 @@ export interface SocketState {
   onlineUsers: string[];
   connectSocket: () => void;
   disConnectSocket: () => void;
+}
+
+export interface FriendState {
+  friends: Friend[];
+  loading: boolean;
+  receivedList: FriendRequest[];
+  sentList: FriendRequest[];
+  searchByUserName: (userName: string) => Promise<User | null>;
+  addFriend: (to: string, message: string) => Promise<string>;
+  getAllFriendRequest: () => Promise<void>;
+  acceptRequest: (requestId: string) => Promise<void>;
+  declineRequest: (requestId: string) => Promise<void>;
+  getFriendList: () => Promise<void>;
 }

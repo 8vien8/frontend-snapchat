@@ -24,8 +24,8 @@ import { BrandName } from "@/components/ui/brand-name";
 import { ThemeToggle } from "@/components/theme-toggle";
 import DirectMessageList from "@/components/chats/direct/direct-message-list";
 import GroupMessageList from "@/components/chats/group/group-message-list";
-import CreateGroupChatModal from "@/components/chats/modal/create-group-chat-modal";
-import CreateNewChat from "@/components/chats/modal/create-new-chat";
+import CreateGroupChat from "@/components/chats/modal/create-group-chat-modal";
+import CreateNewChat from "@/components/chats/modal/create-new-chat-modal";
 import AddFriendModal from "@/components/chats/modal/add-friend-modal";
 import { Separator } from "@/components/ui/separator";
 import { useAuthStore } from "@/stores/use-auth.store";
@@ -70,7 +70,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* Direct chat */}
         <SidebarGroup>
           <SidebarGroupLabel className="uppercase">Friends</SidebarGroupLabel>
-          <SidebarGroupAction title="Create" className="cursor-pointer">
+          <SidebarGroupAction
+            title="Find friend"
+            className="cursor-pointer rounded-xs hover:bg-transparent"
+          >
             <AddFriendModal />
           </SidebarGroupAction>
           <SidebarGroupContent>
@@ -81,8 +84,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* Group chat */}
         <SidebarGroup>
           <SidebarGroupLabel className="uppercase"> Group</SidebarGroupLabel>
-          <SidebarGroupAction title="Create" className="cursor-pointer">
-            <CreateGroupChatModal />
+          <SidebarGroupAction
+            title="Create Group"
+            className="cursor-pointer rounded-xs hover:bg-transparent"
+          >
+            <CreateGroupChat />
           </SidebarGroupAction>
           <SidebarGroupContent>
             <GroupMessageList />

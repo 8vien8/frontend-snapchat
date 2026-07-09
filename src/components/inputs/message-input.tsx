@@ -48,7 +48,7 @@ const ChatMessageInput = ({
   if (!user) return;
 
   return (
-    <div className="flex items-center gap-2 p-1.5 md:p-3 min-h-14 bg-gradient-chat">
+    <div className="flex items-center gap-2 p-1.5 md:p-2.5 min-h-14 bg-transparent">
       <Button
         variant={"ghost"}
         size={"icon-lg"}

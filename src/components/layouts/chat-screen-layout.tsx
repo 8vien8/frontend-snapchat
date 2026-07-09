@@ -12,7 +12,7 @@ import ToggleSideBarButton from "@/components/animations/toggle-sidebar-button";
 import NoChatBeforeScreen from "@/components/no-message-before-screen";
 import MessageItem from "@/components/chats/message-item";
 import { useSocketStore } from "@/stores/use-socket-store";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Loader } from "lucide-react";
 import {
   memo,
   useCallback,
@@ -67,7 +67,7 @@ export const ChatWindowHeader = ({
       onlineUsers.includes(participant._id) && participant._id !== user?._id,
   );
   return (
-    <header className="flex items-center gap-2 px-4 py-2 shrink-0 h-12 lg:h-16">
+    <header className="flex items-center gap-2 px-4 py-2 shrink-0 h-12 lg:h-16 bg-gradient-chat">
       <ToggleSideBarButton />
       <Separator
         orientation="vertical"
@@ -156,6 +156,7 @@ export const ChatWindowBody = () => {
   const selectedConvo = conversations.find(
     (c) => c._id === activeConversationId,
   );
+
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Toàn bộ giá trị "trước đó" dùng để so sánh giữa các lần render đều
@@ -266,7 +267,7 @@ export const ChatWindowBody = () => {
         id="chat-scroll-container"
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="bg-gradient-chat h-full overflow-y-auto bg-primary-foreground flex flex-col-reverse"
+        className="bg-gradient-chat h-full overflow-y-auto bg-primary-foreground flex flex-col-reverse scrollbar-thin"
       >
         <InfiniteScroll
           dataLength={messages.length}
@@ -276,8 +277,8 @@ export const ChatWindowBody = () => {
           scrollableTarget="chat-scroll-container"
           style={{ display: "flex", flexDirection: "column-reverse" }}
           loader={
-            <div className="flex justify-center py-2 text-xs text-muted-foreground">
-              Đang tải tin nhắn cũ hơn...
+            <div className="flex justify-center py-2 text-xs text-muted-foreground gap-1">
+              Loading messages <Loader className="size-4 animate-spin" />
             </div>
           }
         >

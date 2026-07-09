@@ -68,6 +68,13 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(updated);
     });
 
+    // new group chat
+
+    socket.on("new-group", (conversation) => {
+      useChatStore.getState().addConvo(conversation);
+      socket.emit("join-conversation", conversation._id);
+    });
+
     // socket.on("connect", () => console.log("Connected to Socket"));
     // socket.on("connect_error", (err) => {
     //   console.error("Socket error:", err.message);
