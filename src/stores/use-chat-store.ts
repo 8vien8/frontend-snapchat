@@ -6,7 +6,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useAuthStore } from "@/stores/use-auth.store";
 import type { Conversation, Message } from "@/types/chat";
-import { useSocketStore } from "@/stores/use-socket-store";
 
 export const useChatStore = create<ChatState>()(
   persist(
@@ -92,13 +91,13 @@ export const useChatStore = create<ChatState>()(
           set({ messagesLoading: false });
         }
       },
-      sendDirectMessages: async (recipientId, content, imageUrl) => {
+      sendDirectMessages: async (recipientId, content, image) => {
         try {
           const { activeConversationId } = get();
           await chatService.sendDirectMessage(
             recipientId,
             content,
-            imageUrl,
+            image,
             activeConversationId || undefined,
           );
           set((state) => ({
@@ -112,9 +111,9 @@ export const useChatStore = create<ChatState>()(
           console.error(error);
         }
       },
-      sendGroupMessages: async (conversationId, content, imageUrl) => {
+      sendGroupMessages: async (conversationId, content, image) => {
         try {
-          await chatService.sendGroupMessage(conversationId, content, imageUrl);
+          await chatService.sendGroupMessage(conversationId, content, image);
           set((state) => ({
             conversations: state.conversations.map((convo: Conversation) =>
               convo._id === get().activeConversationId
@@ -217,37 +216,44 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
-      addConvo: (convo) => {
+      addConvo: (conversation) => {
         set((state) => {
-          const exist = state.conversations.some(
-            (c) => c._id.toString() === convo._id.toString(),
+          const exists = state.conversations.some(
+            (c) => c._id === conversation._id,
           );
 
+          if (exists) {
+            return state;
+          }
+
           return {
-            conversations: exist
-              ? state.conversations
-              : [convo, ...state.conversations],
-            activeConversationId: convo._id,
+            conversations: [conversation, ...state.conversations],
           };
         });
       },
 
       createConversation: async (type, name, memberIds) => {
         try {
-          set({ loading: true });
-          const conversation: Conversation =
-            await chatService.createConversation(type, name, memberIds);
+          set({
+            loading: true,
+          });
+
+          const conversation = await chatService.createConversation(
+            type,
+            name,
+            memberIds,
+          );
 
           get().addConvo(conversation);
-          get().fetchMessages();
 
-          useSocketStore
-            .getState()
-            .socket?.emit("join-conversation", conversation._id);
+          return conversation;
         } catch (error) {
           console.error(error);
+          throw error;
         } finally {
-          set({ loading: false });
+          set({
+            loading: false,
+          });
         }
       },
     }),

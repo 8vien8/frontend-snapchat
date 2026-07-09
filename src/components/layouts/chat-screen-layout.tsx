@@ -11,6 +11,7 @@ import GroupAvatar from "@/components/chats/group/group-avatar";
 import ToggleSideBarButton from "@/components/animations/toggle-sidebar-button";
 import NoChatBeforeScreen from "@/components/no-message-before-screen";
 import MessageItem from "@/components/chats/message-item";
+import TypingIndicator from "@/components/chats/typing-indicator";
 import { useSocketStore } from "@/stores/use-socket-store";
 import { ArrowDown, Loader } from "lucide-react";
 import {
@@ -48,6 +49,7 @@ const ChatScreenLayout = () => {
     <SidebarInset className="h-screen m-0! shadow shadow-primary/15 rounded-none!">
       <ChatWindowHeader currChat={currChat} partner={otherUser} />
       <ChatWindowBody />
+      <TypingIndicator conversationId={activeConversationId} />
       <ChatMessageInput selectedConvo={selectedConvo} />
     </SidebarInset>
   );
@@ -99,7 +101,7 @@ export const ChatWindowHeader = ({
             <StatusBadge status={hasOnlineMember ? "online" : "offline"} />
           </div>
           <h2 className="ml-3 font-semibold text-foreground">
-            {currChat?.group.name}
+            {currChat?.group?.name}
           </h2>
         </>
       )}

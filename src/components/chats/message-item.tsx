@@ -4,6 +4,8 @@ import UserAvatar from "@/components/chats/user-avatar";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/stores/use-auth.store";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 interface MessageItemProps {
   messages: Message[];
@@ -21,13 +23,14 @@ const MessageItem = ({
   selectedConvo,
 }: MessageItemProps) => {
   const { user } = useAuthStore();
+  const [isImageOpen, setIsImageOpen] = useState(false);
   const prev = messages[index - 1];
 
   const isShowTime =
     index === 0 ||
     new Date(message.createdAt).getTime() -
       new Date(prev?.createdAt || 0).getTime() >
-      300000; // 5mis
+      300000; // 5mins
 
   const isGroupBreak = index === 0 || isShowTime;
 
@@ -64,20 +67,32 @@ const MessageItem = ({
         {/* Messages */}
         <div
           className={cn(
-            "max-w-xs lg:max-w-md space-y-1 flex flex-col",
+            "max-w-xs lg:max-w-md space-y-2 flex flex-col",
             message.isOwn ? "items-end" : "items-start",
           )}
         >
-          <Card
-            className={cn(
-              "p-2 border rounded-sm",
-              message.isOwn ? "chat-bulbble-sent " : " chat-bubble-received ",
-            )}
-          >
-            <p className="text-sm leading-relaxed wrap-anywhere">
-              {message.content}
-            </p>
-          </Card>
+          {/* Image */}
+          {message.imageUrl && (
+            <img
+              src={message.imageUrl}
+              alt="Shared image"
+              className="max-w-full max-h-16 md:max-h-20 object-cover rounded-sm cursor-pointer hover:opacity-90 transition-opacity"
+              onClick={() => setIsImageOpen(true)}
+            />
+          )}
+          {/* Text content */}
+          {message.content && (
+            <Card
+              className={cn(
+                "p-1 border rounded-sm overflow-hidden",
+                message.isOwn ? "chat-bulbble-sent " : " chat-bubble-received ",
+              )}
+            >
+              <p className={cn("text-sm leading-relaxed wrap-anywhere")}>
+                {message.content}
+              </p>
+            </Card>
+          )}
 
           {/* message status */}
           {message._id === selectedConvo.lastMessage?._id && (
@@ -134,6 +149,20 @@ const MessageItem = ({
           )}
         </div>
       </div>
+
+      {/* Fullscreen image dialog */}
+      {message.imageUrl && (
+        <Dialog open={isImageOpen} onOpenChange={setIsImageOpen}>
+          <DialogContent className="max-w-3xl p-2 bg-background/95 backdrop-blur-sm border-none">
+            <DialogTitle className="sr-only">Image preview</DialogTitle>
+            <img
+              src={message.imageUrl}
+              alt="Full size image"
+              className="w-full h-auto max-h-[85vh] object-contain rounded-lg"
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 };

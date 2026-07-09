@@ -23,6 +23,8 @@ export interface AuthState {
   refreshAccessToken: () => Promise<string | null>;
 
   initializeAuth: () => Promise<void>;
+
+  updateProfile: (formData: FormData) => Promise<void>;
 }
 
 export interface ChatState {
@@ -48,12 +50,12 @@ export interface ChatState {
   sendDirectMessages: (
     recipientId: string,
     content: string,
-    imageUrl?: string,
+    image?: File,
   ) => Promise<void>;
   sendGroupMessages: (
     conversationId: string,
     content: string,
-    imageUrl?: string,
+    image?: File,
   ) => Promise<void>;
 
   addMessage: (message: Message) => Promise<void>;
@@ -64,14 +66,22 @@ export interface ChatState {
     type: "direct" | "group",
     name: string,
     memberIds: string[],
-  ) => Promise<void>;
+  ) => Promise<Conversation>;
+}
+
+export interface TypingUser {
+  userId: string;
+  displayName: string;
 }
 
 export interface SocketState {
   socket: Socket | null;
   onlineUsers: string[];
+  typingUsers: Record<string, TypingUser[]>;
   connectSocket: () => void;
   disConnectSocket: () => void;
+  emitTypingStart: (conversationId: string) => void;
+  emitTypingStop: (conversationId: string) => void;
 }
 
 export interface FriendState {

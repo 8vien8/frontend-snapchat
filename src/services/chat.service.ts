@@ -24,14 +24,17 @@ export const chatService = {
   async sendDirectMessage(
     recipientId: string,
     content: string,
-    imageUrl?: string,
+    image?: File,
     conversationId?: string,
   ) {
-    const res = await api.post("/message/direct", {
-      recipientId,
-      content,
-      imageUrl,
-      conversationId,
+    const formData = new FormData();
+    formData.append("recipientId", recipientId);
+    if (content) formData.append("content", content);
+    if (image) formData.append("image", image);
+    if (conversationId) formData.append("conversationId", conversationId);
+
+    const res = await api.post("/message/direct", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
     });
     return res.data.message;
   },
@@ -39,12 +42,15 @@ export const chatService = {
   async sendGroupMessage(
     conversationId: string,
     content: string,
-    imageUrl?: string,
+    image?: File,
   ) {
-    const res = await api.post("/message/group", {
-      conversationId,
-      content,
-      imageUrl,
+    const formData = new FormData();
+    formData.append("conversationId", conversationId);
+    if (content) formData.append("content", content);
+    if (image) formData.append("image", image);
+
+    const res = await api.post("/message/group", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
     });
     return res.data.message;
   },

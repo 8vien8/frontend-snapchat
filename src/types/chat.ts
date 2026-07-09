@@ -30,7 +30,7 @@ export interface LastMessage {
 export interface Conversation {
   _id: string;
   type: "direct" | "group";
-  group: Group;
+  group?: Group;
   participants: Participant[];
   lastMessageAt: string;
   seenBy: SeenUser[];
@@ -49,7 +49,7 @@ export interface Message {
   conversationId: string;
   senderId: string;
   content: string | null;
-  imgUrl?: string | null;
+  imageUrl?: string | null;
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;

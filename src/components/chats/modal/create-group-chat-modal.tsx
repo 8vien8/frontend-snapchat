@@ -24,7 +24,7 @@ const CreateGroupChatModal = () => {
   const [search, setSearch] = useState("");
   const { friends, getFriendList } = useFriendStore();
   const [invitedUsers, setInvitedUsers] = useState<Friend[]>([]);
-  const { loading, createConversation } = useChatStore();
+  const { loading, createConversation, setActiveConversation } = useChatStore();
   const [open, setOpen] = useState(false);
 
   const handleGetFriend = async () => {
@@ -58,11 +58,16 @@ const CreateGroupChatModal = () => {
         );
         return;
       }
-      await createConversation(
+
+      const conversation = await createConversation(
         "group",
         groupName,
         invitedUsers.map((u) => u._id),
       );
+
+      if (conversation) {
+        setActiveConversation(conversation._id);
+      }
 
       setSearch("");
       setGroupName("");
@@ -76,14 +81,13 @@ const CreateGroupChatModal = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="ghost"
+        <div
           onClick={handleGetFriend}
           className="flex justify-center items-center size-4 z-10"
         >
           <Users className="size-4" />
           <span className="sr-only">Create Group Chat</span>
-        </Button>
+        </div>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md">

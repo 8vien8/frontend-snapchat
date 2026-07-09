@@ -7,6 +7,7 @@ import UserAvatar from "@/components/chats/user-avatar";
 import StatusBadge from "@/components/chats/status-badge";
 import UnreadCountBadge from "@/components/chats/unread-count-badge";
 import { useSocketStore } from "@/stores/use-socket-store";
+import { Image } from "lucide-react";
 
 const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
@@ -64,13 +65,19 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
       subtitle={
         <p
           className={cn(
-            "text-xs truncate",
+            "text-xs line-clamp-1 wrap-anywhere",
             unreadCount > 0
               ? "font-medium text-foreground"
               : "text-muted-foreground",
           )}
         >
-          {lastMessage}
+          {lastMessage ? (
+            lastMessage
+          ) : (
+            <span className="flex gap-1 items-center">
+              <Image className="size-3" /> Hình ảnh
+            </span>
+          )}
         </p>
       }
     />

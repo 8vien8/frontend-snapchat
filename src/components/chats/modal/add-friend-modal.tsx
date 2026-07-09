@@ -1,7 +1,6 @@
 import AddFriendForm from "@/components/forms/add-friend-form";
 import SearchForm from "@/components/forms/search-user-form";
 import { toastVariants } from "@/components/toaster";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -94,13 +93,13 @@ const AddFriendModal = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
-          variant="ghost"
+        <div
+          // variant="ghost"
           className="flex justify-center items-center size-4 z-10"
         >
           <UserSearch />
           <span className="sr-only">Find friend</span>
-        </Button>
+        </div>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md rounded-sm">

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "@/stores/use-auth.store";
-import type { SocketState } from "@/types/store";
+import type { SocketState, TypingUser } from "@/types/store";
 import { useChatStore } from "@/stores/use-chat-store";
 
 const baseURL = import.meta.env.VITE_SOCKET_URL;
@@ -9,6 +9,7 @@ const baseURL = import.meta.env.VITE_SOCKET_URL;
 export const useSocketStore = create<SocketState>((set, get) => ({
   socket: null,
   onlineUsers: [],
+  typingUsers: {},
 
   connectSocket: () => {
     const accessToken = useAuthStore.getState().accessToken;
@@ -68,23 +69,82 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(updated);
     });
 
-    // new group chat
-
-    socket.on("new-group", (conversation) => {
+    socket.on("new-conversation", (conversation) => {
       useChatStore.getState().addConvo(conversation);
+
       socket.emit("join-conversation", conversation._id);
     });
 
-    // socket.on("connect", () => console.log("Connected to Socket"));
-    // socket.on("connect_error", (err) => {
-    //   console.error("Socket error:", err.message);
-    // });
+    // typing indicators
+    socket.on(
+      "user-typing",
+      ({
+        conversationId,
+        userId,
+        displayName,
+      }: {
+        conversationId: string;
+        userId: string;
+        displayName: string;
+      }) => {
+        set((state) => {
+          const current = state.typingUsers[conversationId] ?? [];
+          if (current.some((u: TypingUser) => u.userId === userId))
+            return state;
+
+          return {
+            typingUsers: {
+              ...state.typingUsers,
+              [conversationId]: [...current, { userId, displayName }],
+            },
+          };
+        });
+      },
+    );
+
+    socket.on(
+      "user-stop-typing",
+      ({
+        conversationId,
+        userId,
+      }: {
+        conversationId: string;
+        userId: string;
+      }) => {
+        set((state) => {
+          const current = state.typingUsers[conversationId] ?? [];
+          return {
+            typingUsers: {
+              ...state.typingUsers,
+              [conversationId]: current.filter(
+                (u: TypingUser) => u.userId !== userId,
+              ),
+            },
+          };
+        });
+      },
+    );
   },
+
   disConnectSocket: () => {
     const socket = get().socket;
     if (socket) {
       socket.disconnect();
-      set({ socket: null });
+      set({ socket: null, typingUsers: {} });
+    }
+  },
+
+  emitTypingStart: (conversationId) => {
+    const socket = get().socket;
+    if (socket) {
+      socket.emit("typing-start", { conversationId });
+    }
+  },
+
+  emitTypingStop: (conversationId) => {
+    const socket = get().socket;
+    if (socket) {
+      socket.emit("typing-stop", { conversationId });
     }
   },
 }));

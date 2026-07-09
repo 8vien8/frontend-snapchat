@@ -15,10 +15,15 @@ type FriendListModalProps = {
 
 const FriendListModal = ({ onClose }: FriendListModalProps) => {
   const { friends } = useFriendStore();
-  const { createConversation } = useChatStore();
+  const { createConversation, setActiveConversation } = useChatStore();
 
   const handleAddConversation = async (friendId: string) => {
-    await createConversation("direct", "", [friendId]);
+    const conversation = await createConversation("direct", "", [friendId]);
+
+    if (conversation) {
+      setActiveConversation(conversation._id);
+    }
+
     onClose();
   };
 

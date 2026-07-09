@@ -22,13 +22,19 @@ import { CircleUser, Users } from "lucide-react";
 import Logout from "@/components/forms/logout";
 import { useState } from "react";
 import FriendRequestDialog from "@/components/dialog/friend-requests-dialog";
+import ProfileDialog from "@/components/dialog/profile-dialog";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const [isFriendRequestsOpen, setIsFriendRequestsOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const handleOpenFriendRequestsDialog = () => {
     setIsFriendRequestsOpen(!isFriendRequestsOpen);
+  };
+
+  const handleOpenProfileDialog = () => {
+    setIsProfileOpen(!isProfileOpen);
   };
 
   return (
@@ -78,7 +84,10 @@ export function NavUser({ user }: { user: User }) {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem className="cursor-pointer">
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={handleOpenProfileDialog}
+                >
                   <CircleUser className="text-muted-foreground" />
                   Account
                 </DropdownMenuItem>
@@ -106,6 +115,11 @@ export function NavUser({ user }: { user: User }) {
       <FriendRequestDialog
         isOpen={isFriendRequestsOpen}
         setOpen={handleOpenFriendRequestsDialog}
+      />
+
+      <ProfileDialog
+        isOpen={isProfileOpen}
+        setOpen={handleOpenProfileDialog}
       />
     </>
   );

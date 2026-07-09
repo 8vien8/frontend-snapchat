@@ -137,6 +137,25 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: false });
         }
       },
+
+      updateProfile: async (formData: FormData) => {
+        set({ isLoading: true });
+        try {
+          const updatedUser = await authService.updateProfile(formData);
+          set({ user: updatedUser });
+
+          toastVariants.success(
+            "Profile updated",
+            "Your profile has been updated successfully!",
+          );
+        } catch (error) {
+          const message = getErrorMessage(error, "Can not update profile");
+          toastVariants.error("Update profile failed", message);
+          throw error;
+        } finally {
+          set({ isLoading: false });
+        }
+      },
     }),
     {
       name: "auth-storage",

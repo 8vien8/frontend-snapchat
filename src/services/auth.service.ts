@@ -47,4 +47,11 @@ export const authService = {
     const res = await api.get("/user/me", { withCredentials: true });
     return res?.data.user;
   },
+
+  updateProfile: async (formData: FormData) => {
+    const res = await api.patch("/user/me", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data.user;
+  },
 };
