@@ -16,6 +16,7 @@ export const useChatStore = create<ChatState>()(
       convoLoading: false,
       messagesLoading: false,
       loading: false,
+      sendingMessage: false,
 
       setActiveConversation: (id) => set({ activeConversationId: id }),
 
@@ -92,14 +93,37 @@ export const useChatStore = create<ChatState>()(
         }
       },
       sendDirectMessages: async (recipientId, content, image) => {
+        const { activeConversationId } = get();
+        const { user } = useAuthStore.getState();
+
+        if (!activeConversationId || !user) return;
+
+        const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const optimisticMsg: Message = {
+          _id: tempId,
+          conversationId: activeConversationId,
+          senderId: user._id,
+          content,
+          isOwn: true,
+          status: "sending",
+          createdAt: new Date().toISOString(),
+          // thêm các field bắt buộc khác của Message nếu có (vd imageUrl, type...)
+        } as Message;
+
+        get().addOptimisticMessage(optimisticMsg);
+
         try {
-          const { activeConversationId } = get();
           await chatService.sendDirectMessage(
             recipientId,
             content,
             image,
-            activeConversationId || undefined,
+            activeConversationId,
           );
+
+          // Tin nhắn thật sẽ được thêm qua socket -> addMessage.
+          // Xoá bản tạm ngay khi gửi thành công để tránh trùng lặp hiển thị.
+          get().removeOptimisticMessage(activeConversationId, tempId);
+
           set((state) => ({
             conversations: state.conversations.map((convo) =>
               convo._id === activeConversationId
@@ -109,20 +133,39 @@ export const useChatStore = create<ChatState>()(
           }));
         } catch (error) {
           console.error(error);
+          get().markOptimisticFailed(activeConversationId, tempId);
         }
       },
       sendGroupMessages: async (conversationId, content, image) => {
+        const { user } = useAuthStore.getState();
+        if (!user) return;
+
+        const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const optimisticMsg: Message = {
+          _id: tempId,
+          conversationId,
+          senderId: user._id,
+          content,
+          isOwn: true,
+          status: "sending",
+          createdAt: new Date().toISOString(),
+        } as Message;
+
+        get().addOptimisticMessage(optimisticMsg);
+
         try {
           await chatService.sendGroupMessage(conversationId, content, image);
+
+          get().removeOptimisticMessage(conversationId, tempId);
+
           set((state) => ({
             conversations: state.conversations.map((convo: Conversation) =>
-              convo._id === get().activeConversationId
-                ? { ...convo, seenBy: [] }
-                : convo,
+              convo._id === conversationId ? { ...convo, seenBy: [] } : convo,
             ),
           }));
         } catch (error) {
           console.error(error);
+          get().markOptimisticFailed(conversationId, tempId);
         }
       },
 
@@ -255,6 +298,57 @@ export const useChatStore = create<ChatState>()(
             loading: false,
           });
         }
+      },
+
+      addOptimisticMessage: (message) => {
+        const convoId = message.conversationId;
+        set((state) => {
+          const curr = state.messages[convoId];
+          return {
+            messages: {
+              ...state.messages,
+              [convoId]: {
+                items: [...(curr?.items ?? []), message],
+                hasMore: curr?.hasMore ?? false,
+                nextCursor: curr?.nextCursor ?? null,
+              },
+            },
+          };
+        });
+      },
+
+      removeOptimisticMessage: (conversationId, tempId) => {
+        set((state) => {
+          const curr = state.messages[conversationId];
+          if (!curr) return state;
+          return {
+            messages: {
+              ...state.messages,
+              [conversationId]: {
+                ...curr,
+                items: curr.items.filter((m) => m._id !== tempId),
+              },
+            },
+          };
+        });
+      },
+
+      markOptimisticFailed: (conversationId, tempId) => {
+        set((state) => {
+          const curr = state.messages[conversationId];
+          if (!curr) return state;
+          return {
+            messages: {
+              ...state.messages,
+              [conversationId]: {
+                ...curr,
+                items: curr.items.map((m) =>
+                  m._id === tempId ? { ...m, status: "failed" } : m,
+                ),
+              },
+            },
+          };
+        });
       },
     }),
 

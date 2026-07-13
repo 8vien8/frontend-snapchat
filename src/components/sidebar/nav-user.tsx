@@ -16,13 +16,13 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useSidebar } from "@/components/sidebar/sidebar-context";
-import { CaretUpDownIcon, SignOutIcon } from "@phosphor-icons/react";
+import { CaretUpDownIcon } from "@phosphor-icons/react";
 import type { User } from "@/types/user";
 import { CircleUser, Users } from "lucide-react";
-import Logout from "@/components/forms/logout";
 import { useState } from "react";
 import FriendRequestDialog from "@/components/dialog/friend-requests-dialog";
 import ProfileDialog from "@/components/dialog/profile-dialog";
+import Logout from "@/components/forms/logout";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
@@ -45,7 +45,7 @@ export function NavUser({ user }: { user: User }) {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className="data-[state=open]:bg-sidebar-accent dark:data-[state=open]:bg-sidebar-accent/20 data-[state=open]:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent/20 cursor-pointer"
+                className="data-[state=open]:bg-sidebar-accent dark:data-[state=open]:bg-sidebar-accent/20 data-[state=open]:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent/20 cursor-pointer transition-smooth"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src={user.avatarUrl} alt={user.username} />
@@ -64,7 +64,7 @@ export function NavUser({ user }: { user: User }) {
               className="w-(--radix-dropdown-menu-trigger-width) min-w-52 rounded-lg"
               side={isMobile ? "bottom" : "right"}
               align="end"
-              sideOffset={4}
+              sideOffset={16}
             >
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -100,11 +100,7 @@ export function NavUser({ user }: { user: User }) {
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="cursor-pointer"
-                variant="destructive"
-              >
-                <SignOutIcon className="text-muted-foreground" />
+              <DropdownMenuItem className="cursor-pointer" asChild>
                 <Logout />
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -117,10 +113,7 @@ export function NavUser({ user }: { user: User }) {
         setOpen={handleOpenFriendRequestsDialog}
       />
 
-      <ProfileDialog
-        isOpen={isProfileOpen}
-        setOpen={handleOpenProfileDialog}
-      />
+      <ProfileDialog isOpen={isProfileOpen} setOpen={handleOpenProfileDialog} />
     </>
   );
 }

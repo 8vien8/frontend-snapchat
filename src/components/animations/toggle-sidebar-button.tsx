@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export default function ToggleSideBarButton() {
   const { toggleSidebar, open, isMobile } = useSidebar();
+  const isOn = !isMobile && open;
 
   const toggleSwitch = () => {
     toggleSidebar();
@@ -18,8 +19,10 @@ export default function ToggleSideBarButton() {
       className="toggle-container items-center p-1 border-2"
       style={{
         ...container,
-        justifyContent: "flex-" + (isMobile ? "start" : open ? "end" : "start"),
-        backgroundColor: open ? "var(--color-primary)" : "var(--color-muted)",
+        justifyContent: isOn ? "flex-end" : "flex-start",
+        backgroundColor: isOn
+          ? "var(--color-primary)"
+          : "var(--color-secondary)",
       }}
       onClick={toggleSwitch}
     >

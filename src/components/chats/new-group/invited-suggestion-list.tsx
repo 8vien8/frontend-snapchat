@@ -17,11 +17,11 @@ const InvitedSuggestionList = ({
   }
 
   return (
-    <div className="space-y-3 border rounded-lg p-2 min-h-44 w-full overflow-y-auto divide-accent">
+    <div className="space-y-3 border border-sidebar-accent rounded-lg p-2 max-h-48 w-full overflow-y-auto divide-accent">
       {filteredFriends.map((friend) => (
         <Card
           key={friend._id}
-          className="p-3 cursor-pointer hover:shadow hover:bg-muted/30 group/friendCard rounded-md"
+          className="p-3 cursor-pointer hover:shadow hover:bg-muted/30 group/friendCard rounded-md transition-smooth"
         >
           <div className="flex items-center gap-3">
             <div className="relative">
@@ -40,7 +40,16 @@ const InvitedSuggestionList = ({
                 @{friend.username}
               </span>
             </div>
-            <Button onClick={() => onSelect(friend)}> Invite</Button>
+            <Button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onSelect(friend);
+              }}
+            >
+              Invite
+            </Button>
           </div>
         </Card>
       ))}

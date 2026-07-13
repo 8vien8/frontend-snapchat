@@ -67,6 +67,10 @@ export interface ChatState {
     name: string,
     memberIds: string[],
   ) => Promise<Conversation>;
+
+  addOptimisticMessage: (message: Message) => void;
+  removeOptimisticMessage: (conversationId: string, tempId: string) => void;
+  markOptimisticFailed: (conversationId: string, tempId: string) => void;
 }
 
 export interface TypingUser {

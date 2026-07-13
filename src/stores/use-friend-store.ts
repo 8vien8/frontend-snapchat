@@ -29,7 +29,7 @@ export const useFriendStore = create<FriendState>((set) => ({
       return res;
     } catch (error) {
       console.error(error);
-      return "Can not add friend, Please try again";
+      throw error;
     } finally {
       set({ loading: false });
     }

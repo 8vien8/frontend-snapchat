@@ -1,10 +1,12 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { IFormValue } from "@/components/chats/modal/add-friend-modal";
+
+import { Search, Loader2 } from "lucide-react";
+
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 
 interface SearchFormProps {
   register: UseFormRegister<IFormValue>;
@@ -13,7 +15,7 @@ interface SearchFormProps {
   userNameValue: string;
   isFound: boolean | null;
   searchedUserName: string;
-  onSubmit?: (e: React.SubmitEvent<HTMLFormElement>) => void;
+  onSubmit?: (e: React.FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
 }
 
@@ -30,49 +32,52 @@ const SearchForm = ({
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="username" className="text-sm font-semibold">
-          New friend
-        </Label>
-        <Input
-          id="username"
-          placeholder="Find your friend here..."
-          {...register("userName", {
-            required: "Username can not be empty",
-          })}
-        />
+        <Label htmlFor="username">Username</Label>
+
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+
+          <Input
+            id="username"
+            placeholder="e.g. johndoe"
+            className="pl-9"
+            {...register("userName", {
+              required: "Username cannot be empty",
+            })}
+          />
+        </div>
 
         {errors.userName && (
-          <p className="error-message">{errors.userName?.message}</p>
+          <p className="text-xs font-medium text-destructive">
+            {errors.userName.message}
+          </p>
         )}
 
-        {isFound === false && !errors.userName && (
-          <span className="error-message">
-            Not found <span className="font-semibold">@{searchedUserName}</span>
-          </span>
+        {!errors.userName && isFound === false && (
+          <p className="text-xs font-medium text-destructive">
+            User <span className="font-semibold">@{searchedUserName}</span> was
+            not found.
+          </p>
         )}
       </div>
-      <DialogFooter>
+
+      <DialogFooter className="gap-2">
         <DialogClose asChild>
-          <Button
-            type="button"
-            variant="destructive"
-            className="flex-1"
-            onClick={onCancel}
-          >
+          <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         </DialogClose>
-        <Button
-          type="submit"
-          disabled={loading || !userNameValue?.trim()}
-          className="flex-1 bg-gradient-chat hover:opacity-90 shadow text-primary hover:text-primary"
-        >
+
+        <Button type="submit" disabled={loading || !userNameValue.trim()}>
           {loading ? (
-            <span>Searching ...</span>
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              Searching...
+            </>
           ) : (
             <>
+              <Search className="size-4" />
               Search
-              <Search className="size-4 mr-2" />
             </>
           )}
         </Button>

@@ -24,9 +24,10 @@ import {
 } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Button } from "@/components/ui/button";
+import { MessageListSkeleton } from "@/components/skeleton/message-list-skeleton";
 
 const ChatScreenLayout = () => {
-  const { activeConversationId, conversations } = useChatStore();
+  const { activeConversationId, conversations, convoLoading } = useChatStore();
   const { user } = useAuthStore();
 
   const selectedConvo =
@@ -48,7 +49,7 @@ const ChatScreenLayout = () => {
   return (
     <SidebarInset className="h-screen m-0! shadow shadow-primary/15 rounded-none!">
       <ChatWindowHeader currChat={currChat} partner={otherUser} />
-      <ChatWindowBody />
+      {convoLoading ? <MessageListSkeleton /> : <ChatWindowBody />}
       <TypingIndicator conversationId={activeConversationId} />
       <ChatMessageInput selectedConvo={selectedConvo} />
     </SidebarInset>
@@ -100,9 +101,12 @@ export const ChatWindowHeader = ({
             <GroupAvatar type="sidebar" participants={currChat?.participants} />
             <StatusBadge status={hasOnlineMember ? "online" : "offline"} />
           </div>
-          <h2 className="ml-3 font-semibold text-foreground">
-            {currChat?.group?.name}
-          </h2>
+          <div className="ml-3 grid grid-cols-1">
+            <h2 className="font-semibold text-foreground">
+              {currChat?.group?.name}
+            </h2>
+            <p className="text-xs">{currChat?.participants?.length} members</p>
+          </div>
         </>
       )}
     </header>
@@ -117,6 +121,7 @@ export const ChatWindowHeader = ({
  */
 const MemoizedMessageItem = memo(MessageItem, (prev, next) => {
   if (prev.message._id !== next.message._id) return false;
+  if (prev.message.status !== next.message.status) return false;
   if (prev.lastMessageStatus !== next.lastMessageStatus) return false;
   if (prev.selectedConvo._id !== next.selectedConvo._id) return false;
   if (prev.selectedConvo.seenBy !== next.selectedConvo.seenBy) return false;
@@ -149,7 +154,10 @@ export const ChatWindowBody = () => {
     messages: allMessages,
     markAsSeen,
     fetchMessages,
+    sendDirectMessages,
+    sendGroupMessages,
   } = useChatStore();
+  const { user } = useAuthStore();
 
   const conversationData = allMessages[activeConversationId ?? ""];
   const messages: Message[] = conversationData?.items ?? [];
@@ -209,6 +217,25 @@ export const ChatWindowBody = () => {
     }
   }
 
+  const handleRetry = useCallback(
+    (message: Message) => {
+      if (!selectedConvo) return;
+      // xoá bản lỗi rồi gửi lại
+      useChatStore
+        .getState()
+        .removeOptimisticMessage(selectedConvo._id, message._id);
+      if (selectedConvo.type === "direct") {
+        const other = selectedConvo.participants.find(
+          (p) => p._id !== user?._id,
+        );
+        if (other) sendDirectMessages(other._id, message.content ?? "");
+      } else {
+        sendGroupMessages(selectedConvo._id, message.content ?? "");
+      }
+    },
+    [selectedConvo, user],
+  );
+
   // ---- LAYOUT EFFECT: chỉ thao tác DOM thuần tuý, KHÔNG setState ----
   useLayoutEffect(() => {
     if (!scrollRequest) return;
@@ -256,9 +283,12 @@ export const ChatWindowBody = () => {
   };
 
   if (messages.length === 0 || !selectedConvo) {
+    const partner = selectedConvo?.participants.find(
+      (p) => p._id !== user?._id,
+    );
     return (
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <NoChatBeforeScreen />
+        <NoChatBeforeScreen conversation={selectedConvo!} partner={partner!} />
       </div>
     );
   }
@@ -308,6 +338,7 @@ export const ChatWindowBody = () => {
                   message={message}
                   selectedConvo={selectedConvo}
                   lastMessageStatus={status}
+                  onRetry={handleRetry}
                 />
               );
             })}

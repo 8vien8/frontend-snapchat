@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/stores/use-auth.store";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Loader2, RotateCw } from "lucide-react";
 
 interface MessageItemProps {
   messages: Message[];
@@ -13,6 +14,7 @@ interface MessageItemProps {
   index: number;
   selectedConvo: Conversation;
   lastMessageStatus: "delivered" | "seen";
+  onRetry?: (message: Message) => void;
 }
 
 const MessageItem = ({
@@ -21,6 +23,7 @@ const MessageItem = ({
   index,
   lastMessageStatus,
   selectedConvo,
+  onRetry,
 }: MessageItemProps) => {
   const { user } = useAuthStore();
   const [isImageOpen, setIsImageOpen] = useState(false);
@@ -37,6 +40,10 @@ const MessageItem = ({
   const participant = selectedConvo.participants.find(
     (p: Participant) => p._id.toString() === message.senderId.toString(),
   );
+
+  const isSending = message.status === "sending";
+  const isFailed = message.status === "failed";
+  const isPending = isSending || isFailed;
 
   return (
     <>
@@ -76,7 +83,10 @@ const MessageItem = ({
             <img
               src={message.imageUrl}
               alt="Shared image"
-              className="max-w-full max-h-16 md:max-h-20 object-cover rounded-sm cursor-pointer hover:opacity-90 transition-opacity"
+              className={cn(
+                "max-w-full max-h-16 md:max-h-20 object-cover rounded-sm cursor-pointer hover:opacity-90 transition-opacity",
+                isSending && "opacity-60",
+              )}
               onClick={() => setIsImageOpen(true)}
             />
           )}
@@ -84,8 +94,10 @@ const MessageItem = ({
           {message.content && (
             <Card
               className={cn(
-                "p-1 border rounded-sm overflow-hidden",
+                "p-1 border rounded-sm overflow-hidden transition-opacity",
                 message.isOwn ? "chat-bulbble-sent " : " chat-bubble-received ",
+                isSending && "opacity-60",
+                isFailed && "border-destructive/50",
               )}
             >
               <p className={cn("text-sm leading-relaxed wrap-anywhere")}>
@@ -94,8 +106,26 @@ const MessageItem = ({
             </Card>
           )}
 
-          {/* message status */}
-          {message._id === selectedConvo.lastMessage?._id && (
+          {/* Sending / failed status for optimistic messages */}
+          {message.isOwn && isSending && (
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground px-1 animate-fade-in">
+              <Loader2 className="size-3 animate-spin" />
+              <span>Sending...</span>
+            </div>
+          )}
+          {message.isOwn && isFailed && (
+            <button
+              type="button"
+              onClick={() => onRetry?.(message)}
+              className="flex items-center gap-1 text-[10px] text-destructive px-1 hover:underline animate-fade-in"
+            >
+              <RotateCw className="size-3" />
+              <span>Failed · Retry</span>
+            </button>
+          )}
+
+          {/* message status (delivered/seen) - only for confirmed messages */}
+          {!isPending && message._id === selectedConvo.lastMessage?._id && (
             <div className="flex flex-col items-end mt-1">
               {selectedConvo.type === "direct"
                 ? message.isOwn && (
@@ -153,7 +183,7 @@ const MessageItem = ({
       {/* Fullscreen image dialog */}
       {message.imageUrl && (
         <Dialog open={isImageOpen} onOpenChange={setIsImageOpen}>
-          <DialogContent className="max-w-3xl p-2 bg-background/95 backdrop-blur-sm border-none">
+          <DialogContent className="max-w-3xl p-0 bg-none backdrop-blur-sm border-none">
             <DialogTitle className="sr-only">Image preview</DialogTitle>
             <img
               src={message.imageUrl}

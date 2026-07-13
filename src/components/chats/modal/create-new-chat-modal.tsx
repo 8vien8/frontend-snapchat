@@ -1,37 +1,39 @@
+import { useState } from "react";
+import { MessageCircleMore } from "lucide-react";
 import FriendListModal from "@/components/dialog/friend-list-modal";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { useFriendStore } from "@/stores/use-friend-store";
-import { MessageCircleMore } from "lucide-react";
-import { useState } from "react";
-
 const CreateNewChat = () => {
   const { getFriendList } = useFriendStore();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handGetFriends = async () => {
-    await getFriendList();
+  const [open, setOpen] = useState(false);
+  const handleOpenChange = async (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) {
+      await getFriendList();
+    }
   };
-
   return (
-    <div className="flex gap-2 rounded-md overflow-hidden shadow border">
-      <Card className="flex-1 p-2 group/card" onClick={handGetFriends}>
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger className="group-hover/card:cursor-pointer">
-            <div className="flex gap-2 items-center">
-              <div className="size-7 bg-gradient-chat rounded-full flex items-center justify-center group-hover/card:scale-110 transition-smooth shadow">
-                <MessageCircleMore className="size-5 text-primary" />
-              </div>
-              <span className="text-sm font-medium capitalize">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Card className="group/new-chat cursor-pointer rounded-xl border border-border hover:border-primary bg-card p-2 shadow-sm transition-smooth hover:bg-sidebar-accent">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-primary transition-smooth group-hover/new-chat:scale-105 group-hover/new-chat:bg-primary group-hover/new-chat:text-primary-foreground ">
+              <MessageCircleMore className="size-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium group-hover/new-chat:text-primary">
                 New message
               </span>
+              <span className="text-xs text-muted-foreground">
+                Start a conversation
+              </span>
             </div>
-          </DialogTrigger>
-
-          <FriendListModal onClose={() => setIsOpen(false)} />
-        </Dialog>
-      </Card>
-    </div>
+          </div>
+        </Card>
+      </DialogTrigger>
+      <FriendListModal onClose={() => setOpen(false)} />
+    </Dialog>
   );
 };
 export default CreateNewChat;

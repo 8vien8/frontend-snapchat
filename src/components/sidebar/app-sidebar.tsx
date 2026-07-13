@@ -38,20 +38,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              asChild
-              className="dark:hover:bg-sidebar-accent/5"
-            >
+            <SidebarMenuButton size="xl" asChild className="transition-smooth">
               <a href="#">
-                <div className="flex aspect-square size-9 items-center justify-center rounded-sm bg-sidebar-primary text-sidebar-primary-foreground shadow shadow-primary">
+                <div className="flex aspect-square size-10 items-center justify-center rounded-sm bg-sidebar-primary text-sidebar-primary-foreground shadow shadow-primary">
                   {/* LOGO HERE */} Snap
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
-                    <BrandName className="text-base" />
+                    <BrandName className="text-lg" />
                   </span>
-                  <span className="truncate text-xs">Connect world</span>
+                  <span className="truncate text-xs capitalize">
+                    Connect world
+                  </span>
                 </div>
                 <ThemeToggle />
               </a>

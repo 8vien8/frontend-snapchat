@@ -4,7 +4,7 @@ import { Ellipsis } from "lucide-react";
 
 interface GroupAvatarProps {
   participants: Participant[];
-  type: "chat" | "sidebar";
+  type: "sidebar" | "chat" | "card" | "profile";
 }
 
 const GroupAvatar = ({ participants, type }: GroupAvatarProps) => {

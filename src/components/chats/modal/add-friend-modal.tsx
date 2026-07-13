@@ -5,11 +5,12 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import DialogTitleSection from "@/components/ui/dialog-title-section";
 import { useFriendStore } from "@/stores/use-friend-store";
 import type { User } from "@/types/user";
+import axios from "axios";
 import { UserSearch } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -74,13 +75,27 @@ const AddFriendModal = () => {
 
   const handleSend = handleSubmit(async (data) => {
     if (!searchUser) return;
+
     try {
       const message = await addFriend(searchUser._id, data.message.trim());
-      toastVariants.success("Add friend request send successful!", message);
+
+      toastVariants.success("Friend request sent!", message);
 
       handleCancel();
     } catch (error) {
-      console.error(error);
+      if (axios.isAxiosError(error)) {
+        toastVariants.error(
+          "Failed to send friend request",
+          error.response?.data?.message ?? "Something went wrong.",
+        );
+      } else if (error instanceof Error) {
+        toastVariants.error("Failed to send friend request", error.message);
+      } else {
+        toastVariants.error(
+          "Failed to send friend request",
+          "Something went wrong.",
+        );
+      }
     }
   });
 
@@ -93,18 +108,15 @@ const AddFriendModal = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div
-          // variant="ghost"
-          className="flex justify-center items-center size-4 z-10"
-        >
-          <UserSearch />
+        <div className="flex justify-center items-center size-4 z-10 text-muted hover:text-primary hover:scale-110 transition-smooth">
+          <UserSearch className="size-4" />
           <span className="sr-only">Find friend</span>
         </div>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md rounded-sm">
         <DialogHeader>
-          <DialogTitle className="text-center">Add Friend</DialogTitle>
+          <DialogTitleSection title="Find Your Friend" icon={UserSearch} />
         </DialogHeader>
 
         {!isFound && (

@@ -53,6 +53,7 @@ export interface Message {
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;
+  status?: "sending" | "sent" | "failed";
 }
 
 export interface DirectMessageCard {

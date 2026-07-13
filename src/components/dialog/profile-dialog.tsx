@@ -1,24 +1,21 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuthStore } from "@/stores/use-auth.store";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   profileEditSchema,
   type ProfileEditFormValue,
 } from "@/components/forms/validation.form";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Loader2, UserPen } from "lucide-react";
 import { useRef, useState } from "react";
 import { toastVariants } from "@/components/toaster";
+import DialogTitleSection from "@/components/ui/dialog-title-section";
+import { cn } from "@/lib/utils";
 
 interface ProfileDialogProps {
   isOpen: boolean;
@@ -34,6 +31,7 @@ const ProfileDialog = ({ isOpen, setOpen }: ProfileDialogProps) => {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isDirty },
   } = useForm<ProfileEditFormValue>({
     resolver: zodResolver(profileEditSchema),
@@ -43,6 +41,13 @@ const ProfileDialog = ({ isOpen, setOpen }: ProfileDialogProps) => {
       phone: user?.phone?.toString() ?? "",
     },
   });
+
+  const bio =
+    useWatch({
+      control,
+      name: "bio",
+      defaultValue: "",
+    }) ?? "";
 
   const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -82,66 +87,82 @@ const ProfileDialog = ({ isOpen, setOpen }: ProfileDialogProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-xl font-semibold">
-            Edit Profile
-          </DialogTitle>
+          <DialogTitleSection title="Edit Profile" icon={UserPen} />
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           {/* Avatar */}
-          <div className="flex justify-center">
-            <div className="relative group">
-              <Avatar className="h-24 w-24 border-2 border-primary/30 shadow-md">
-                <AvatarImage
-                  src={avatarPreview ?? user?.avatarUrl}
-                  alt={user?.displayName}
+          <div className="flex justify-center bg-auth-light p-2">
+            <div className="flex flex-col items-center">
+              <div className="group relative">
+                <Avatar className="h-28 w-28 border-4 border-card shadow-xl ring-2 ring-primary/20 transition-all duration-300 group-hover:ring-primary/40">
+                  <AvatarImage
+                    src={avatarPreview ?? user?.avatarUrl}
+                    alt={user?.displayName}
+                  />
+
+                  <AvatarFallback className="bg-primary/10 text-3xl font-bold text-primary">
+                    {user?.displayName?.charAt(0)?.toUpperCase() ?? "S"}
+                  </AvatarFallback>
+                </Avatar>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  hidden
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  onChange={handleAvatarSelect}
                 />
-                <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
-                  {user?.displayName?.charAt(0)?.toUpperCase() ?? "S"}
-                </AvatarFallback>
-              </Avatar>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleAvatarSelect}
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                hidden
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-1.5 shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                <Camera className="size-3.5" />
-              </button>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/45 opacity-0 backdrop-blur-[1px] transition-all duration-300 group-hover:opacity-100"
+                >
+                  <div className="flex flex-col items-center gap-1 text-white">
+                    <Camera className="size-5" />
+                    <span className="text-[10px] font-medium tracking-wide uppercase">
+                      Change
+                    </span>
+                  </div>
+                </button>
+              </div>
+
+              <p className="mt-0.5 text-muted-foreground">@{user?.username}</p>
             </div>
           </div>
 
-          {/* Username (read-only) */}
-          <div className="space-y-2">
-            <Label className="text-muted-foreground text-xs">Username</Label>
-            <Input
-              value={`@${user?.username ?? ""}`}
-              disabled
-              className="bg-muted/50 text-muted-foreground"
-            />
-          </div>
+          {/* Display Name  + Phone */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-5">
+            <div className="space-y-2">
+              <Label htmlFor="displayName">Name</Label>
+              <Input
+                id="displayName"
+                placeholder="Your display name"
+                {...register("displayName")}
+              />
+              {errors.displayName && (
+                <p className="text-xs text-destructive">
+                  {errors.displayName.message}
+                </p>
+              )}
+            </div>
 
-          {/* Display Name */}
-          <div className="space-y-2">
-            <Label htmlFor="displayName">Display Name</Label>
-            <Input
-              id="displayName"
-              placeholder="Your display name"
-              {...register("displayName")}
-            />
-            {errors.displayName && (
-              <p className="text-xs text-destructive">
-                {errors.displayName.message}
-              </p>
-            )}
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone</Label>
+              <Input
+                id="phone"
+                placeholder="Your phone number"
+                {...register("phone")}
+              />
+              {errors.phone && (
+                <p className="text-xs text-destructive">
+                  {errors.phone.message}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Bio */}
@@ -150,27 +171,25 @@ const ProfileDialog = ({ isOpen, setOpen }: ProfileDialogProps) => {
             <Textarea
               id="bio"
               placeholder="Tell us about yourself..."
-              className="resize-none h-20"
+              className="resize-none rounded-sm border-2 whitespace-pre-wrap wrap-anywhere min-h-24"
+              maxLength={200}
               {...register("bio")}
             />
-            {errors.bio && (
-              <p className="text-xs text-destructive">{errors.bio.message}</p>
-            )}
-          </div>
-
-          {/* Phone */}
-          <div className="space-y-2">
-            <Label htmlFor="phone">Phone</Label>
-            <Input
-              id="phone"
-              placeholder="Your phone number"
-              {...register("phone")}
-            />
-            {errors.phone && (
+            <div className="flex justify-between items-center">
               <p className="text-xs text-destructive">
-                {errors.phone.message}
+                {errors.bio ? errors.bio.message : ""}
               </p>
-            )}
+              <span
+                className={cn(
+                  "rounded-sm px-1.5 text-xs font-medium transition-colors",
+                  bio.length >= 190
+                    ? "bg-destructive/10 text-destructive"
+                    : "text-muted-foreground",
+                )}
+              >
+                {bio.length}/200
+              </span>
+            </div>
           </div>
 
           {/* Submit */}

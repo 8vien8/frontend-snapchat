@@ -25,7 +25,7 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   if (!otherUser) return;
 
   const unreadCount = convo.unreadCounts[user._id];
-  const lastMessage = convo.lastMessage?.content ?? "";
+  const lastMessage = convo.lastMessage;
 
   const handleSelectConversation = async (id: string) => {
     setActiveConversation(id);
@@ -71,12 +71,24 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
               : "text-muted-foreground",
           )}
         >
-          {lastMessage ? (
-            lastMessage
-          ) : (
+          {/* {lastMessage === null ? null : lastMessage.content === null ? (
             <span className="flex gap-1 items-center">
               <Image className="size-3" /> Hình ảnh
             </span>
+          ) : (
+            lastMessage
+          )} */}
+
+          {lastMessage === null ? (
+            <span className="text-primary/80 italic">
+              No messages yet. Snap now!
+            </span>
+          ) : lastMessage.content === null ? (
+            <span className="flex gap-1 items-center">
+              <Image className="size-3" /> Hình ảnh
+            </span>
+          ) : (
+            lastMessage.content
           )}
         </p>
       }

@@ -15,7 +15,8 @@ const ChatMessageInput = ({
   selectedConvo: Conversation;
 }) => {
   const { user } = useAuthStore();
-  const { sendDirectMessages, sendGroupMessages } = useChatStore();
+  const { sendDirectMessages, sendGroupMessages, convoLoading } =
+    useChatStore();
   const { emitTypingStart, emitTypingStop } = useSocketStore();
   const [value, setValue] = useState("");
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -166,7 +167,7 @@ const ChatMessageInput = ({
           className="hover:bg-primary/20"
           onClick={() => fileInputRef.current?.click()}
         >
-          <ImagePlus className="size-5 md:size-6 text-primary" />
+          <ImagePlus className="size-4 md:size-5 text-primary" />
         </Button>
 
         <div className="relative flex-1">
@@ -189,7 +190,7 @@ const ChatMessageInput = ({
           size={"icon-lg"}
           className="bg-primary hover:[&_svg]:scale-120 text-white hover:text-primary"
           onClick={sendMessage}
-          disabled={value === "" && !selectedImage}
+          disabled={(value === "" && !selectedImage) || convoLoading}
         >
           <SendIcon className="size-4" />
         </Button>
