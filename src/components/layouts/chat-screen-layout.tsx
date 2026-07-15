@@ -233,7 +233,7 @@ export const ChatWindowBody = () => {
         sendGroupMessages(selectedConvo._id, message.content ?? "");
       }
     },
-    [selectedConvo, user],
+    [selectedConvo, user, sendDirectMessages, sendGroupMessages],
   );
 
   // ---- LAYOUT EFFECT: chỉ thao tác DOM thuần tuý, KHÔNG setState ----
