@@ -26,7 +26,7 @@ function App() {
     }
 
     return () => disConnectSocket();
-  }, [accessToken, connectSocket, disConnectSocket]);
+  }, [accessToken]);
 
   return (
     <>
