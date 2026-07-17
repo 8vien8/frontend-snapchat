@@ -7,7 +7,13 @@ import UserAvatar from "@/components/chats/user-avatar";
 import StatusBadge from "@/components/chats/status-badge";
 import UnreadCountBadge from "@/components/chats/unread-count-badge";
 import { useSocketStore } from "@/stores/use-socket-store";
-import { Image } from "lucide-react";
+import { EyeOff, Image, MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 
 const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
@@ -16,6 +22,7 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
     setActiveConversation,
     messages,
     fetchMessages,
+    hideConversation,
   } = useChatStore();
 
   const { onlineUsers } = useSocketStore();
@@ -32,6 +39,10 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
     if (!messages[id]) {
       await fetchMessages(id);
     }
+  };
+
+  const handleHide = async () => {
+    await hideConversation(convo._id, true);
   };
 
   return (
@@ -71,26 +82,37 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
               : "text-muted-foreground",
           )}
         >
-          {/* {lastMessage === null ? null : lastMessage.content === null ? (
-            <span className="flex gap-1 items-center">
-              <Image className="size-3" /> Hình ảnh
-            </span>
-          ) : (
-            lastMessage
-          )} */}
-
           {lastMessage === null ? (
             <span className="text-primary/80 italic">
               No messages yet. Snap now!
             </span>
           ) : lastMessage.content === null ? (
             <span className="flex gap-1 items-center">
-              <Image className="size-3" /> Hình ảnh
+              <Image className="size-3" /> Image
             </span>
           ) : (
             lastMessage.content
           )}
         </p>
+      }
+      action={
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="rounded-full cursor-pointer p-1 text-muted-foreground hover:bg-primary/10"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <MoreHorizontal className="size-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="rounded-sm">
+            <DropdownMenuItem onSelect={handleHide}>
+              <EyeOff className="size-4" />
+              Hide now
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       }
     />
   );

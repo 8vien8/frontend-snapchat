@@ -153,7 +153,7 @@ const ChatMessageInput = ({
       )}
 
       {/* Input Bar */}
-      <div className="flex items-center gap-2 p-1.5 md:p-2.5 min-h-14">
+      <div className="flex items-center gap-2 p-1 md:p-1.5 min-h-12 bg-gradient-chat">
         <input
           type="file"
           ref={fileInputRef}
@@ -179,7 +179,7 @@ const ChatMessageInput = ({
               if (e.target.value.trim()) handleTyping();
             }}
             placeholder="Send your message here..."
-            className="pr-10 md:pr-20 h-10 resize-none border-2"
+            className="pr-10 md:pr-20 h-9 resize-none border-2"
           />
           <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
             <EmojiPick onChange={(emoji) => setValue(`${value}${emoji}`)} />

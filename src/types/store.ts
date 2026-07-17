@@ -42,6 +42,19 @@ export interface ChatState {
   convoLoading: boolean;
   messagesLoading: boolean;
   loading: boolean;
+  hiddenConversations: Conversation[];
+  fetchHiddenConversations: () => Promise<void>;
+  hideConversation: (conversationId: string, hidden: boolean) => Promise<void>;
+  restoreConversation: (conversationId: string) => Promise<void>;
+  leaveConversation: (conversationId: string) => Promise<void>;
+  recallMessage: (messageId: string, mode: "me" | "everyone") => Promise<void>;
+  markMessageRecalled: (
+    messageId: string,
+    conversationId: string,
+    conversation?: Conversation,
+  ) => void;
+  unhideConversationLocal: (conversation: Conversation) => void;
+
   reset: () => void;
 
   setActiveConversation: (conversationId: string | null) => void;

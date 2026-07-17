@@ -11,6 +11,7 @@ export const useChatStore = create<ChatState>()(
   persist(
     (set, get) => ({
       conversations: [],
+      hiddenConversations: [],
       messages: {},
       activeConversationId: null,
       convoLoading: false,
@@ -41,6 +42,163 @@ export const useChatStore = create<ChatState>()(
           throw error;
         } finally {
           set({ convoLoading: false });
+        }
+      },
+      fetchHiddenConversations: async () => {
+        try {
+          const { conversations } = await chatService.fetchHiddenConversations();
+          set({ hiddenConversations: conversations });
+        } catch (error) {
+          console.error("Unable to fetch hidden conversations", error);
+        }
+      },
+      hideConversation: async (conversationId, hidden) => {
+        try {
+          const conversation = await chatService.hideConversation(
+            conversationId,
+            hidden,
+          );
+
+          set((state) => ({
+            conversations: hidden
+              ? state.conversations.filter((c) => c._id !== conversationId)
+              : [conversation, ...state.conversations],
+            hiddenConversations: hidden
+              ? [conversation, ...state.hiddenConversations.filter(
+                  (c) => c._id !== conversationId,
+                )]
+              : state.hiddenConversations.filter((c) => c._id !== conversationId),
+            activeConversationId:
+              hidden && state.activeConversationId === conversationId
+                ? null
+                : state.activeConversationId,
+          }));
+        } catch (error) {
+          console.error("Unable to update conversation visibility", error);
+        }
+      },
+      unhideConversationLocal: (conversation) => {
+        set((state) => ({
+          conversations: [
+            conversation,
+            ...state.conversations.filter((c) => c._id !== conversation._id),
+          ],
+          hiddenConversations: state.hiddenConversations.filter(
+            (c) => c._id !== conversation._id,
+          ),
+        }));
+      },
+      restoreConversation: async (conversationId) => {
+        await get().hideConversation(conversationId, false);
+      },
+      leaveConversation: async (conversationId) => {
+        try {
+          const { conversation } = await chatService.leaveGroupConversation(
+            conversationId,
+          );
+
+          set((state) => ({
+            conversations: state.conversations.filter(
+              (c) => c._id !== conversationId,
+            ),
+            hiddenConversations: state.hiddenConversations.filter(
+              (c) => c._id !== conversationId,
+            ),
+            activeConversationId:
+              state.activeConversationId === conversationId
+                ? null
+                : state.activeConversationId,
+          }));
+
+          if (!conversation) {
+            return;
+          }
+
+          toastVariants.info(
+            "Left group",
+            "You have left the group conversation.",
+          );
+        } catch (error) {
+          console.error("Unable to leave group conversation", error);
+        }
+      },
+      markMessageRecalled: (messageId, conversationId, conversation) => {
+        set((state) => {
+          const current = state.messages[conversationId];
+          const updatedMessages = current
+            ? current.items.map((message) =>
+                message._id === messageId ? { ...message, recalled: true } : message,
+              )
+            : undefined;
+
+          return {
+            messages: updatedMessages
+              ? {
+                  ...state.messages,
+                  [conversationId]: {
+                    ...current,
+                    items: updatedMessages,
+                  },
+                }
+              : state.messages,
+            conversations: conversation
+              ? state.conversations.map((c) =>
+                  c._id === conversation._id ? conversation : c,
+                )
+              : state.conversations,
+          };
+        });
+      },
+      recallMessage: async (messageId, mode) => {
+        try {
+          const { activeConversationId } = get();
+          const response = await chatService.recallMessage(messageId, mode);
+          const conversation = response.conversation;
+
+          if (!activeConversationId) return;
+
+          if (mode === "me") {
+            set((state) => {
+              const current = state.messages[activeConversationId];
+              if (!current) return state;
+              return {
+                messages: {
+                  ...state.messages,
+                  [activeConversationId]: {
+                    ...current,
+                    items: current.items.filter(
+                      (message) => message._id !== messageId,
+                    ),
+                  },
+                },
+              };
+            });
+          } else {
+            set((state) => {
+              const current = state.messages[activeConversationId];
+              if (!current) return state;
+              return {
+                messages: {
+                  ...state.messages,
+                  [activeConversationId]: {
+                    ...current,
+                    items: current.items.map((message) =>
+                      message._id === messageId
+                        ? { ...message, recalled: true }
+                        : message,
+                    ),
+                  },
+                },
+                conversations: conversation
+                  ? state.conversations.map((c) =>
+                      c._id === conversation._id ? conversation : c,
+                    )
+                  : state.conversations,
+              };
+            });
+          }
+        } catch (error) {
+          console.error("Unable to recall message", error);
         }
       },
       fetchMessages: async (conversationId) => {

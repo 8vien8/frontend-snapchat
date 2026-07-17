@@ -11,6 +11,7 @@ interface ChatCardProps {
   unreadCount?: number;
   leftSection: React.ReactNode;
   subtitle: React.ReactNode;
+  action?: React.ReactNode;
 }
 
 const ChatCard = ({
@@ -22,6 +23,7 @@ const ChatCard = ({
   unreadCount,
   leftSection,
   subtitle,
+  action,
 }: ChatCardProps) => {
   return (
     <Card
@@ -50,11 +52,16 @@ const ChatCard = ({
             </span>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 flex-1 min-w-0">
               {subtitle}
             </div>
-            <MoreHorizontal className="size-4 text-muted-foreground opacity-0 group-hover/chat-card:opacity-100 transition-smooth" />
+            <div className="flex items-center gap-2">
+              {action}
+              {!action && (
+                <MoreHorizontal className="size-4 text-muted-foreground opacity-0 group-hover/chat-card:opacity-100 transition-smooth" />
+              )}
+            </div>
           </div>
         </div>
       </div>

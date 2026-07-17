@@ -8,7 +8,7 @@ import { ChatScreenLayoutSkeleton } from "@/components/skeleton/chat-screen-layo
 const ChatApp = () => {
   const { isLoading } = useAuthStore();
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-svh">
       {isLoading ? (
         <>
           <AppSidebarSkeleton />

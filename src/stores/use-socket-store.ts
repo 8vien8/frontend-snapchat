@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { io, type Socket } from "socket.io-client";
 import { useAuthStore } from "@/stores/use-auth.store";
+import { toastVariants } from "@/components/toaster";
 import type { SocketState, TypingUser } from "@/types/store";
 import { useChatStore } from "@/stores/use-chat-store";
 
@@ -31,7 +32,16 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     // new message
     socket.on("new-message", ({ message, conversation, unreadCounts }) => {
-      useChatStore.getState().addMessage(message);
+      const chatStore = useChatStore.getState();
+      const activeConversationId = chatStore.activeConversationId;
+      const currentConversation = chatStore.conversations.find(
+        (c) => c._id === conversation._id,
+      );
+      const hiddenConversation = chatStore.hiddenConversations.find(
+        (c) => c._id === conversation._id,
+      );
+
+      chatStore.addMessage(message);
 
       const lastMessage = {
         _id: conversation.lastMessage._id,
@@ -50,13 +60,38 @@ export const useSocketStore = create<SocketState>((set, get) => ({
         unreadCounts,
       };
 
-      if (
-        useChatStore.getState().activeConversationId === message.conversationId
-      ) {
-        useChatStore.getState().markAsSeen();
+      if (activeConversationId === message.conversationId) {
+        chatStore.markAsSeen();
       }
 
-      useChatStore.getState().updateConversation(updatedConversation);
+      if (currentConversation) {
+        chatStore.updateConversation(updatedConversation);
+      } else if (hiddenConversation) {
+        chatStore.unhideConversationLocal({
+          ...hiddenConversation,
+          ...updatedConversation,
+        });
+      }
+
+      if (activeConversationId !== message.conversationId) {
+        const sender = currentConversation?.participants.find(
+          (p) => p._id === message.senderId,
+        );
+        const chatName =
+          currentConversation?.type === "group"
+            ? currentConversation.group?.name
+            : (sender?.displayName ??
+              currentConversation?.group?.name ??
+              "New message");
+
+        const preview = message.content
+          ? message.content
+          : message.imageUrl
+            ? "📷 Image"
+            : "New message";
+
+        toastVariants.info(chatName, preview);
+      }
     });
 
     // read message
@@ -67,6 +102,38 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       };
 
       useChatStore.getState().updateConversation(updated);
+    });
+
+    socket.on(
+      "message-recalled",
+      ({ message, conversation: updatedConversation }) => {
+        useChatStore
+          .getState()
+          .markMessageRecalled(
+            message._id,
+            message.conversationId,
+            updatedConversation,
+          );
+        // toastVariants.info(
+        //   "Tin nhắn đã được thu hồi",
+        //   "Một tin nhắn trong trò chuyện đã bị thu hồi.",
+        // );
+      },
+    );
+
+    socket.on("group-member-left", ({ conversation, user: leftUser }) => {
+      useChatStore.getState().updateConversation(conversation);
+      const currentUser = useAuthStore.getState().user;
+
+      const showToastForUser =
+        leftUser._id.toString() !== currentUser?._id.toString();
+
+      if (showToastForUser) {
+        toastVariants.info(
+          "Member leaved",
+          `${leftUser.displayName} has leaved`,
+        );
+      }
     });
 
     socket.on("new-conversation", (conversation) => {

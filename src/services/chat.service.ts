@@ -60,6 +60,28 @@ export const chatService = {
     return res.data;
   },
 
+  async hideConversation(conversationId: string, hidden: boolean) {
+    const res = await api.patch(`conversations/${conversationId}/hidden`, {
+      hidden,
+    });
+    return res.data.conversation;
+  },
+
+  async leaveGroupConversation(conversationId: string) {
+    const res = await api.patch(`conversations/${conversationId}/leave`);
+    return res.data;
+  },
+
+  async recallMessage(messageId: string, mode: "me" | "everyone") {
+    const res = await api.patch(`message/${messageId}/recall`, { mode });
+    return res.data;
+  },
+
+  async fetchHiddenConversations(): Promise<ConversationResponse> {
+    const res = await api.get(`/conversations?hidden=true`);
+    return res.data;
+  },
+
   async createConversation(
     type: "direct" | "group",
     name: string,

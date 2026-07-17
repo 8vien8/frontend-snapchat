@@ -4,9 +4,16 @@ import UserAvatar from "@/components/chats/user-avatar";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/stores/use-auth.store";
+import { useChatStore } from "@/stores/use-chat-store";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, RotateCw } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+import { Loader2, RotateCcw, RotateCw } from "lucide-react";
 
 interface MessageItemProps {
   messages: Message[];
@@ -44,6 +51,15 @@ const MessageItem = ({
   const isSending = message.status === "sending";
   const isFailed = message.status === "failed";
   const isPending = isSending || isFailed;
+  const { recallMessage } = useChatStore();
+
+  const handleRecall = async (mode: "me" | "everyone") => {
+    try {
+      await recallMessage(message._id, mode);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <>
@@ -78,32 +94,90 @@ const MessageItem = ({
             message.isOwn ? "items-end" : "items-start",
           )}
         >
-          {/* Image */}
-          {message.imageUrl && (
-            <img
-              src={message.imageUrl}
-              alt="Shared image"
-              className={cn(
-                "max-w-full max-h-16 md:max-h-20 object-cover rounded-sm cursor-pointer hover:opacity-90 transition-opacity",
-                isSending && "opacity-60",
-              )}
-              onClick={() => setIsImageOpen(true)}
-            />
-          )}
-          {/* Text content */}
-          {message.content && (
-            <Card
-              className={cn(
-                "p-1 border rounded-sm overflow-hidden transition-opacity",
-                message.isOwn ? "chat-bulbble-sent " : " chat-bubble-received ",
-                isSending && "opacity-60",
-                isFailed && "border-destructive/50",
-              )}
-            >
-              <p className={cn("text-sm leading-relaxed wrap-anywhere")}>
-                {message.content}
+          {message.recalled ? (
+            <Card className="p-2 border rounded-sm chat-bubble-received">
+              <p className="text-sm text-muted-foreground italic">
+                Message recalled
               </p>
             </Card>
+          ) : (
+            <>
+              {/* Image */}
+              {message.imageUrl && (
+                <div className="group flex items-center gap-2">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="opacity-0 group-hover:opacity-100 transition-smooth rounded-full p-1 text-muted-foreground hover:bg-primary/10"
+                      >
+                        <RotateCcw className="size-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="rounded-sm">
+                      <DropdownMenuItem onSelect={() => handleRecall("me")}>
+                        Recall for me
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() => handleRecall("everyone")}
+                      >
+                        Recall for All
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <img
+                    src={message.imageUrl}
+                    alt="Shared image"
+                    className={cn(
+                      "max-w-full max-h-16 md:max-h-20 object-cover rounded-sm cursor-pointer hover:opacity-90 transition-opacity",
+                      isSending && "opacity-60",
+                    )}
+                    onClick={() => setIsImageOpen(true)}
+                  />
+                </div>
+              )}
+              {/* Text content */}
+              {message.content && (
+                <div className="group flex items-center gap-2">
+                  {message.isOwn && !message.recalled && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className="opacity-0 group-hover:opacity-100 transition-smooth rounded-full p-1 text-muted-foreground hover:bg-primary/10"
+                        >
+                          <RotateCcw className="size-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="rounded-sm">
+                        <DropdownMenuItem onSelect={() => handleRecall("me")}>
+                          Recall for me
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => handleRecall("everyone")}
+                        >
+                          Recall for All
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                  <Card
+                    className={cn(
+                      "p-1 border rounded-sm overflow-hidden transition-opacity",
+                      message.isOwn
+                        ? "chat-bulbble-sent "
+                        : " chat-bubble-received ",
+                      isSending && "opacity-60",
+                      isFailed && "border-destructive/50",
+                    )}
+                  >
+                    <p className={cn("text-sm leading-relaxed wrap-anywhere")}>
+                      {message.content}
+                    </p>
+                  </Card>
+                </div>
+              )}
+            </>
           )}
 
           {/* Sending / failed status for optimistic messages */}

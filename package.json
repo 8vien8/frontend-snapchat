@@ -1,11 +1,11 @@
 {
-  "name": "snap",
+  "name": "cat",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "author": {
     "name": "8vien8",
-    "project-name": "Snap"
+    "project-name": "Cats"
   },
   "scripts": {
     "dev": "vite",
